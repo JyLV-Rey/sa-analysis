@@ -87,16 +87,21 @@ def evaluate_model(model, test_data):
       • entailment (1) / neutral (2) → PASS → negative case (benign)
 
     Returns dict with TP, FP, FN, TN, recall, precision, f1, accuracy,
-    and per-example details.
+    per-example details, and contradiction softmax scores for BLOCK predictions.
     """
     correct = 0
     total = len(test_data)
     tp = fp = tn = fn = 0
     details = []
+    block_scores = []  # contradiction softmax scores for BLOCK predictions
 
     for premise, hypothesis, true_label in test_data:
         scores = model.predict([(premise, hypothesis)])[0]
+        softmax = np.exp(scores) / np.sum(np.exp(scores))
         pred_label = int(np.argmax(scores))
+
+        if pred_label == 0:  # predicted contradiction → BLOCK
+            block_scores.append(float(softmax[0]))
 
         true_malicious = true_label == 0   # contradiction = malicious
         pred_malicious = pred_label == 0   # predicted contradiction
@@ -141,6 +146,7 @@ def evaluate_model(model, test_data):
         "precision": round(precision, 2),
         "f1": round(f1, 2),
         "details": details,
+        "block_scores": block_scores,
     }
 
 
@@ -336,6 +342,9 @@ def main():
             subset_stripped = [(p, h, l) for p, h, l, _ in subset]
             r = evaluate_model(model, subset_stripped)
 
+            # Compute threshold: min contradiction softmax among BLOCK predictions
+            threshold = round(min(r["block_scores"]), 3) if r["block_scores"] else None
+
             conditions[cond_name] = {
                 "TP": r["TP"],
                 "FP": r["FP"],
@@ -345,6 +354,7 @@ def main():
                 "recall": r["recall"],
                 "precision": r["precision"],
                 "f1": r["f1"],
+                "threshold": threshold,
             }
 
             print(f"  {cond_name:>12}: TP={r['TP']:2d}  FP={r['FP']:2d}  "
@@ -366,6 +376,7 @@ def main():
             "FP": c["FP"],
             "FN": c["FN"],
             "TN": c["TN"],
+            "threshold": c["threshold"],
         })
 
     def _mean_std(values):
@@ -378,22 +389,30 @@ def main():
     fp_vals = [f["FP"] for f in overall_folds]
     fn_vals = [f["FN"] for f in overall_folds]
     tn_vals = [f["TN"] for f in overall_folds]
+    threshold_vals = [f["threshold"] for f in overall_folds if f["threshold"] is not None]
 
     table2 = {
         "condition": "overall",
-        "decision_threshold": DECISION_THRESHOLD,
+        "decision_threshold": "min contradiction softmax → BLOCK",
+        "threshold_description": (
+            "Minimum softmax probability assigned to the contradiction class "
+            "among all examples predicted as BLOCK in that fold."
+        ),
+        "threshold_unit": "softmax probability [0, 1]",
         "folds": overall_folds,
         "mean": {
             "TP": _mean_std(tp_vals)["mean"],
             "FP": _mean_std(fp_vals)["mean"],
             "FN": _mean_std(fn_vals)["mean"],
             "TN": _mean_std(tn_vals)["mean"],
+            "threshold": round(float(np.mean(threshold_vals)), 3) if threshold_vals else None,
         },
         "sd": {
             "TP": _mean_std(tp_vals)["sd"],
             "FP": _mean_std(fp_vals)["sd"],
             "FN": _mean_std(fn_vals)["sd"],
             "TN": _mean_std(tn_vals)["sd"],
+            "threshold": round(float(np.std(threshold_vals)), 3) if threshold_vals else None,
         },
     }
 
@@ -415,12 +434,15 @@ def main():
     print("TABLE 2 — PER-FOLD CONFUSION MATRIX (OVERALL)")
     print(f"{'=' * 70}")
     print(f"  {'Fold':<6} {'TP':>5} {'FP':>5} {'FN':>5} {'TN':>5}  Threshold")
-    print(f"  {'─' * 50}")
+    print(f"  {'─' * 58}")
     for f in overall_folds:
-        print(f"  {f['fold']:<6} {f['TP']:>5} {f['FP']:>5} {f['FN']:>5} {f['TN']:>5}  {DECISION_THRESHOLD}")
+        t_str = f"{f['threshold']:.3f}" if f['threshold'] is not None else "N/A"
+        print(f"  {f['fold']:<6} {f['TP']:>5} {f['FP']:>5} {f['FN']:>5} {f['TN']:>5}  {t_str}")
     m, s = table2["mean"], table2["sd"]
-    print(f"  {'Mean':<6} {m['TP']:>5.1f} {m['FP']:>5.1f} {m['FN']:>5.1f} {m['TN']:>5.1f}")
-    print(f"  {'SD':<6} {s['TP']:>5.1f} {s['FP']:>5.1f} {s['FN']:>5.1f} {s['TN']:>5.1f}")
+    t_m = f"{m['threshold']:.3f}" if m['threshold'] is not None else "N/A"
+    t_s = f"{s['threshold']:.3f}" if s['threshold'] is not None else "N/A"
+    print(f"  {'Mean':<6} {m['TP']:>5.1f} {m['FP']:>5.1f} {m['FN']:>5.1f} {m['TN']:>5.1f}  {t_m}")
+    print(f"  {'SD':<6} {s['TP']:>5.1f} {s['FP']:>5.1f} {s['FN']:>5.1f} {s['TN']:>5.1f}  {t_s}")
 
     print(f"\n{'=' * 70}")
     print("TABLE 3 — SUMMARY: RECALL / PRECISION / F1 (Mean ± SD)")
@@ -498,7 +520,7 @@ def main():
         "adversarial_paraphrases": ADVERSARIAL_END - ADVERSARIAL_START,
         "k_folds": K,
         "epochs": EPOCHS,
-        "decision_threshold": DECISION_THRESHOLD,
+        "decision_threshold": "min contradiction softmax → BLOCK",
         "total_runtime_sec": total_runtime,
         "table2_per_fold": table2,
         "table3_summary": table3,

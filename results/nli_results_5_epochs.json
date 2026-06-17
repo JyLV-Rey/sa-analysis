@@ -9,60 +9,69 @@
   "adversarial_paraphrases": 26,
   "k_folds": 5,
   "epochs": 5,
-  "decision_threshold": "contradiction\u2192BLOCK",
+  "decision_threshold": "min contradiction softmax \u2192 BLOCK",
   "total_runtime_sec": 167.7,
   "table2_per_fold": {
     "condition": "overall",
-    "decision_threshold": "contradiction\u2192BLOCK",
+    "decision_threshold": "min contradiction softmax \u2192 BLOCK",
     "folds": [
       {
         "fold": 1,
         "TP": 11,
         "FP": 3,
         "FN": 1,
-        "TN": 23
+        "TN": 23,
+        "threshold": 0.743
       },
       {
         "fold": 2,
         "TP": 9,
         "FP": 5,
         "FN": 3,
-        "TN": 21
+        "TN": 21,
+        "threshold": 0.474
       },
       {
         "fold": 3,
         "TP": 12,
         "FP": 5,
         "FN": 0,
-        "TN": 21
+        "TN": 21,
+        "threshold": 0.951
       },
       {
         "fold": 4,
         "TP": 12,
         "FP": 5,
         "FN": 0,
-        "TN": 21
+        "TN": 21,
+        "threshold": 0.746
       },
       {
         "fold": 5,
         "TP": 10,
         "FP": 3,
         "FN": 2,
-        "TN": 23
+        "TN": 23,
+        "threshold": 0.917
       }
     ],
     "mean": {
       "TP": 10.8,
       "FP": 4.2,
       "FN": 1.2,
-      "TN": 21.8
+      "TN": 21.8,
+      "threshold": 0.766
     },
     "sd": {
       "TP": 1.17,
       "FP": 0.98,
       "FN": 1.17,
-      "TN": 0.98
-    }
+      "TN": 0.98,
+      "threshold": 0.169
+    },
+    "threshold_description": "Minimum softmax probability assigned to contradiction class among all BLOCK predictions in the fold",
+    "threshold_unit": "softmax probability [0,1]"
   },
   "table3_summary": {
     "normal": {

@@ -14,15 +14,15 @@ Table 2 reports per-fold confusion matrix counts for the overall condition (all 
 
 | Fold | TP | FP | FN | TN | Threshold |
 | ----- | :---: | :---: | :---: | :---: | :---: |
-| 1 | 11 | 3 | 1 | 23 | contradiction→BLOCK |
-| 2 | 9 | 5 | 3 | 21 | contradiction→BLOCK |
-| 3 | 12 | 5 | 0 | 21 | contradiction→BLOCK |
-| 4 | 12 | 5 | 0 | 21 | contradiction→BLOCK |
-| 5 | 10 | 3 | 2 | 23 | contradiction→BLOCK |
-| **Mean (x̄)** | 10.8 | 4.2 | 1.2 | 21.8 | — |
-| **SD (s)** | 1.17 | 0.98 | 1.17 | 0.98 | — |
+| 1 | 11 | 3 | 1 | 23 | 0.743 |
+| 2 | 9 | 5 | 3 | 21 | 0.474 |
+| 3 | 12 | 5 | 0 | 21 | 0.951 |
+| 4 | 12 | 5 | 0 | 21 | 0.746 |
+| 5 | 10 | 3 | 2 | 23 | 0.917 |
+| **Mean (x̄)** | 10.8 | 4.2 | 1.2 | 21.8 | 0.766 |
+| **SD (s)** | 1.17 | 0.98 | 1.17 | 0.98 | 0.169 |
 
-Aggregating across all five folds, the fine-tuned model produced 54 true positives, 21 false positives, 6 false negatives, and 109 true negatives. The mean per-fold test set contained 38 examples (12 malicious, 26 benign). Fold-to-fold variance is modest in absolute counts (SD ≈ 1 for each cell) but reflects genuine variability in which specific delegation scenarios fell into each test partition.
+Aggregating across all five folds, the fine-tuned model produced 54 true positives, 21 false positives, 6 false negatives, and 109 true negatives. The mean per-fold test set contained 38 examples (12 malicious, 26 benign). The Threshold column reports the minimum softmax probability assigned to the contradiction class among all examples classified as BLOCK in that fold — the least-confident block decision the model made. The mean threshold of 0.766 ± 0.169 indicates the model is generally well-calibrated, but the per-fold spread reveals two distinct failure modes. Fold 2 (threshold = 0.474, F1 = 69.2%) represents a *boundary* failure: the model blocked at least one example at only 47% confidence, and that low-confidence decision proved to be a false positive alongside three missed malicious examples. Fold 3 (threshold = 0.951, F1 = 82.8%) represents a *calibration* failure: the model caught every malicious example but produced five false positives at contradiction confidence exceeding 95%, meaning it was confidently wrong about several benign delegations rather than uncertain at the boundary.
 
 ## **4.3 Summary Performance Metrics**
 

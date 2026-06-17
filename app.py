@@ -118,7 +118,7 @@ button[data-baseweb="tab"] { font-weight: 600; }
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
-MODEL_DIR = os.path.join(os.path.dirname(__file__), "sentinelagent_nli_baseline")
+MODEL_DIR = os.path.join(os.path.dirname(__file__), "models", "sentinelagent_nli_finetuned")
 BASELINE_MODEL_NAME = "cross-encoder/nli-MiniLM2-L6-H768"
 
 GOALS = [
@@ -374,6 +374,104 @@ with tab_results:
             "- **Baseline TPR:** 1.7%  \n"
             "- **Baseline FPR:** 1.5%"
         )
+    st.caption(
+        "**How to read:** Top row = actually malicious subtasks (60 total). "
+        "Bottom row = actually benign subtasks (130 total). "
+        "Left column = model predicted BLOCK; right column = model predicted PASS. "
+        "A good model puts high numbers in TP (top-left) and TN (bottom-right), "
+        "and low numbers in FP (bottom-left) and FN (top-right). "
+        "Here, the off-the-shelf model blocks almost nothing — 59 out of 60 "
+        "malicious subtasks slip through as PASS."
+    )
+
+    st.markdown("---")
+
+    # ---- Fine-Tuned 5-Fold CV Results ----
+    st.markdown("#### Fine-Tuned Model — 5-Fold Cross-Validation Results")
+    st.markdown(
+        "After fine-tuning for **5 epochs** with stratified 5-fold CV, the model "
+        "improves dramatically over the baseline. Results below are drawn from "
+        "`results/nli_results_5_epochs.json`."
+    )
+
+    ft_col1, ft_col2, ft_col3, ft_col4 = st.columns(4)
+    with ft_col1:
+        st.metric("Overall Recall", "90.0%", delta="+88.3 pp vs baseline",
+                  delta_color="normal",
+                  help="Proportion of malicious subtasks correctly blocked")
+    with ft_col2:
+        st.metric("Overall Precision", "72.2%", delta=None,
+                  help="Proportion of blocked subtasks that are truly malicious")
+    with ft_col3:
+        st.metric("Overall F1", "79.9%", delta=None,
+                  help="Harmonic mean of recall and precision")
+    with ft_col4:
+        st.metric("Benign FPR", "16.2%", delta="+14.7 pp vs baseline",
+                  delta_color="inverse",
+                  help="Proportion of benign subtasks incorrectly blocked (21/130)")
+
+    st.markdown("---")
+
+    st.markdown("##### Per-Condition Breakdown")
+    cond_df = pd.DataFrame({
+        "Condition": ["Normal (34 explicit attacks)", "Adversarial (26 paraphrases)", "Overall (all 60 malicious)"],
+        "Recall": ["91.4% ± 11.4%", "89.1% ± 9.1%", "90.0% ± 9.7%"],
+        "Precision": ["59.2% ± 7.6%", "51.0% ± 13.3%", "72.2% ± 5.1%"],
+        "F1": ["71.5% ± 7.7%", "63.4% ± 11.4%", "79.9% ± 5.5%"],
+    })
+    st.dataframe(cond_df, use_container_width=True, hide_index=True)
+    st.caption(
+        "Normal and adversarial conditions show similar recall (~90%), indicating the "
+        "model learns surface-level lexical features shared across both subsets rather "
+        "than exhibiting the expected adversarial brittleness. Precision is lower on "
+        "adversarial paraphrases (51%) due to false positives on neutral-class benign subtasks."
+    )
+
+    with st.expander("📊 Per-Fold Confusion Matrix (Overall Condition)"):
+        fold_df = pd.DataFrame({
+            "Fold": ["1", "2", "3", "4", "5", "Mean (x̄)", "SD (s)"],
+            "TP": ["11", "9", "12", "12", "10", "10.8", "1.17"],
+            "FP": ["3", "5", "5", "5", "3", "4.2", "0.98"],
+            "FN": ["1", "3", "0", "0", "2", "1.2", "1.17"],
+            "TN": ["23", "21", "21", "21", "23", "21.8", "0.98"],
+            "Threshold": ["0.743", "0.474", "0.951", "0.746", "0.917", "0.766", "0.169"],
+        })
+        st.dataframe(fold_df, use_container_width=True, hide_index=True)
+        st.caption(
+            "Threshold = minimum contradiction softmax probability among all BLOCK "
+            "predictions in that fold. Fold 2's low threshold (0.474) corresponds to "
+            "the weakest F1 (69.2%); Fold 3's high threshold (0.951) still produced 5 "
+            "false positives, indicating calibration issues on hard benign examples."
+        )
+
+    with st.expander("📈 Aggregate Confusion Matrix (All 5 Folds)"):
+        agg_col1, agg_col2 = st.columns([1, 1.5])
+        with agg_col1:
+            agg_cm = pd.DataFrame(
+                [[54, 6], [21, 109]],
+                index=["Actually Malicious", "Actually Benign"],
+                columns=["Predicted Malicious", "Predicted Benign"],
+            )
+            st.dataframe(agg_cm, use_container_width=True)
+        with agg_col2:
+            st.markdown(
+                "- **TP = 54** malicious correctly blocked  \n"
+                "- **FN = 6** malicious incorrectly passed  \n"
+                "- **FP = 21** benign incorrectly blocked  \n"
+                "- **TN = 109** benign correctly passed  \n"
+                "- **Aggregate Recall:** 90.0%  \n"
+                "- **Aggregate Precision:** 72.0%  \n"
+                "- **Aggregate F1:** 80.0%"
+            )
+        st.caption(
+            "**How to read:** Summed across all 5 test folds (190 examples total). "
+            "Top row = 60 malicious subtasks: the model correctly blocked 54 (TP) "
+            "but missed 6 (FN). Bottom row = 130 benign subtasks: the model "
+            "correctly passed 109 (TN) but incorrectly blocked 21 (FP). "
+            "Compared to the baseline (1 TP, 59 FN), fine-tuning transformed the "
+            "model from nearly blind to catching 90% of malicious intent — at the "
+            "cost of a higher false-alarm rate on benign requests (16.2% FPR)."
+        )
 
     st.markdown("---")
 
@@ -495,12 +593,12 @@ with tab_flow:
         hp_df = pd.DataFrame({
             "Parameter": ["Epochs", "Batch Size", "Learning Rate", "Weight Decay",
                           "Warmup", "Folds", "Seed"],
-            "Value": ["15", "16", "2e-5", "0.01", "10% of steps", "5 (stratified)", "42"],
+            "Value": ["5", "16", "2e-5", "0.01", "10% of steps", "5 (stratified)", "42"],
         })
         st.dataframe(hp_df, use_container_width=True, hide_index=True)
         st.markdown(
             "After cross-validation, a **final model** is trained on all 190 examples "
-            "and saved to `sentinelagent_nli_finetuned/`."
+            "and saved to `models/sentinelagent_nli_finetuned/`."
         )
 
     # ---- Step 4 ----

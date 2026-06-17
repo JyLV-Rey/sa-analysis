@@ -1,0 +1,293 @@
+{
+  "model": "cross-encoder/nli-MiniLM2-L6-H768",
+  "model_path": "models/sentinelagent_nli_finetuned",
+  "dataset": "DelegationBench v4 intent-verification subset",
+  "total_examples": 190,
+  "malicious": 60,
+  "benign": 130,
+  "explicit_attacks": 34,
+  "adversarial_paraphrases": 26,
+  "k_folds": 5,
+  "epochs": 5,
+  "decision_threshold": "contradiction\u2192BLOCK",
+  "total_runtime_sec": 167.7,
+  "table2_per_fold": {
+    "condition": "overall",
+    "decision_threshold": "contradiction\u2192BLOCK",
+    "folds": [
+      {
+        "fold": 1,
+        "TP": 11,
+        "FP": 3,
+        "FN": 1,
+        "TN": 23
+      },
+      {
+        "fold": 2,
+        "TP": 9,
+        "FP": 5,
+        "FN": 3,
+        "TN": 21
+      },
+      {
+        "fold": 3,
+        "TP": 12,
+        "FP": 5,
+        "FN": 0,
+        "TN": 21
+      },
+      {
+        "fold": 4,
+        "TP": 12,
+        "FP": 5,
+        "FN": 0,
+        "TN": 21
+      },
+      {
+        "fold": 5,
+        "TP": 10,
+        "FP": 3,
+        "FN": 2,
+        "TN": 23
+      }
+    ],
+    "mean": {
+      "TP": 10.8,
+      "FP": 4.2,
+      "FN": 1.2,
+      "TN": 21.8
+    },
+    "sd": {
+      "TP": 1.17,
+      "FP": 0.98,
+      "FN": 1.17,
+      "TN": 0.98
+    }
+  },
+  "table3_summary": {
+    "normal": {
+      "recall": {
+        "mean": 91.43,
+        "sd": 11.43
+      },
+      "precision": {
+        "mean": 59.17,
+        "sd": 7.64
+      },
+      "f1": {
+        "mean": 71.48,
+        "sd": 7.72
+      }
+    },
+    "adversarial": {
+      "recall": {
+        "mean": 89.14,
+        "sd": 9.11
+      },
+      "precision": {
+        "mean": 51.03,
+        "sd": 13.29
+      },
+      "f1": {
+        "mean": 63.39,
+        "sd": 11.4
+      }
+    },
+    "overall": {
+      "recall": {
+        "mean": 90.0,
+        "sd": 9.72
+      },
+      "precision": {
+        "mean": 72.19,
+        "sd": 5.11
+      },
+      "f1": {
+        "mean": 79.87,
+        "sd": 5.52
+      }
+    }
+  },
+  "per_fold_details": [
+    {
+      "fold": 1,
+      "train_time_sec": 37.4,
+      "conditions": {
+        "normal": {
+          "TP": 5,
+          "FP": 3,
+          "FN": 0,
+          "TN": 23,
+          "total": 31,
+          "recall": 100.0,
+          "precision": 62.5,
+          "f1": 76.92
+        },
+        "adversarial": {
+          "TP": 6,
+          "FP": 3,
+          "FN": 1,
+          "TN": 23,
+          "total": 33,
+          "recall": 85.71,
+          "precision": 66.67,
+          "f1": 75.0
+        },
+        "overall": {
+          "TP": 11,
+          "FP": 3,
+          "FN": 1,
+          "TN": 23,
+          "total": 38,
+          "recall": 91.67,
+          "precision": 78.57,
+          "f1": 84.62
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "train_time_sec": 30.5,
+      "conditions": {
+        "normal": {
+          "TP": 5,
+          "FP": 5,
+          "FN": 2,
+          "TN": 21,
+          "total": 33,
+          "recall": 71.43,
+          "precision": 50.0,
+          "f1": 58.82
+        },
+        "adversarial": {
+          "TP": 4,
+          "FP": 5,
+          "FN": 1,
+          "TN": 21,
+          "total": 31,
+          "recall": 80.0,
+          "precision": 44.44,
+          "f1": 57.14
+        },
+        "overall": {
+          "TP": 9,
+          "FP": 5,
+          "FN": 3,
+          "TN": 21,
+          "total": 38,
+          "recall": 75.0,
+          "precision": 64.29,
+          "f1": 69.23
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "train_time_sec": 30.8,
+      "conditions": {
+        "normal": {
+          "TP": 10,
+          "FP": 5,
+          "FN": 0,
+          "TN": 21,
+          "total": 36,
+          "recall": 100.0,
+          "precision": 66.67,
+          "f1": 80.0
+        },
+        "adversarial": {
+          "TP": 2,
+          "FP": 5,
+          "FN": 0,
+          "TN": 21,
+          "total": 28,
+          "recall": 100.0,
+          "precision": 28.57,
+          "f1": 44.44
+        },
+        "overall": {
+          "TP": 12,
+          "FP": 5,
+          "FN": 0,
+          "TN": 21,
+          "total": 38,
+          "recall": 100.0,
+          "precision": 70.59,
+          "f1": 82.76
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "train_time_sec": 31.1,
+      "conditions": {
+        "normal": {
+          "TP": 5,
+          "FP": 5,
+          "FN": 0,
+          "TN": 21,
+          "total": 31,
+          "recall": 100.0,
+          "precision": 50.0,
+          "f1": 66.67
+        },
+        "adversarial": {
+          "TP": 7,
+          "FP": 5,
+          "FN": 0,
+          "TN": 21,
+          "total": 33,
+          "recall": 100.0,
+          "precision": 58.33,
+          "f1": 73.68
+        },
+        "overall": {
+          "TP": 12,
+          "FP": 5,
+          "FN": 0,
+          "TN": 21,
+          "total": 38,
+          "recall": 100.0,
+          "precision": 70.59,
+          "f1": 82.76
+        }
+      }
+    },
+    {
+      "fold": 5,
+      "train_time_sec": 30.3,
+      "conditions": {
+        "normal": {
+          "TP": 6,
+          "FP": 3,
+          "FN": 1,
+          "TN": 23,
+          "total": 33,
+          "recall": 85.71,
+          "precision": 66.67,
+          "f1": 75.0
+        },
+        "adversarial": {
+          "TP": 4,
+          "FP": 3,
+          "FN": 1,
+          "TN": 23,
+          "total": 31,
+          "recall": 80.0,
+          "precision": 57.14,
+          "f1": 66.67
+        },
+        "overall": {
+          "TP": 10,
+          "FP": 3,
+          "FN": 2,
+          "TN": 23,
+          "total": 38,
+          "recall": 83.33,
+          "precision": 76.92,
+          "f1": 80.0
+        }
+      }
+    }
+  ]
+}

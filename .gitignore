@@ -4,6 +4,9 @@
 *.pt
 *.pth
 
+# lol
+.*/
+
 # Environments
 venv/
 env/

@@ -1,0 +1,19 @@
+# Model files
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Environments
+venv/
+env/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Jupyter Notebook
+.ipynb_checkpoints

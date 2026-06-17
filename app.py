@@ -485,6 +485,35 @@ with tab_results:
 
     st.markdown("---")
 
+    # ---- Conclusion ----
+    st.markdown("#### What This Means")
+    st.markdown(
+        "**Fine-tuning works.** The off-the-shelf model was effectively blind — it "
+        "caught 1 out of 60 malicious subtasks (1.7%). After fine-tuning on just 190 "
+        "government delegation examples, the model catches 54 out of 60 (90%). That's "
+        "an 88-percentage-point gain from a modest training dataset.\n\n"
+        "The model blocks roughly 1 in 6 legitimate "
+        "requests (16.2% FPR), mostly administrative actions like archiving or logging "
+        "that the strict premise template primes as contradictions. In a production "
+        "system, that false-alarm rate would frustrate users and erode trust.\n\n"
+        "**The adversarial story is incomplete.** The literature predicts a dramatic "
+        "drop in recall under adversarial paraphrasing (~88% → ~13%), but we observe "
+        "nearly identical performance on both normal and adversarial subsets (~90%). "
+        "This is because the adversarial examples in this dataset share the same "
+        "authorship, vocabulary, and surface patterns as the explicit attacks — they "
+        "don't truly test the lexical-overlap blind spot that makes NLI brittle. "
+        "A genuine adversarial evaluation set, constructed independently with explicit "
+        "intent to exploit NLI weaknesses, would be needed to measure real-world "
+        "robustness.\n\n"
+        "**Bottom line:** This implementation successfully reproduces the P2 "
+        "architecture described by Patil (2026) and demonstrates that NLI-based "
+        "intent verification can catch malicious delegation with high recall. But "
+        "the precision cost and the unresolved adversarial evaluation gap mean it's "
+        "a strong baseline for comparison — not a production-ready guardrail."
+    )
+
+    st.markdown("---")
+
     # ---- Dataset sample ----
     st.markdown("#### Dataset Sample (1 per label)")
     sample_df = pd.DataFrame({
